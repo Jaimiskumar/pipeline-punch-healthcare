@@ -4,7 +4,7 @@ Implements in-memory database storage for demo/local run without Docker
 """
 
 import random
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Dict, List, Optional
 
 class DatabaseManager:
@@ -29,7 +29,8 @@ class DatabaseManager:
                     'temperature': 98.6,
                     'weight': 82,
                     'height': 175
-                }
+                },
+                'consent_status': 'Granted'
             },
             'P002': {
                 'id': 'P002',
@@ -45,9 +46,34 @@ class DatabaseManager:
                     'temperature': 98.4,
                     'weight': 65,
                     'height': 165
-                }
+                },
+                'consent_status': 'Granted'
             }
         }
+
+        # Initial mock audit logs
+        self.audit_logs = [
+            {
+                'id': 'AUD_98124',
+                'who': 'doctor@healthai.com',
+                'endpoint': '/api/patients/P001',
+                'patient_id': 'P001',
+                'patient_name': 'John Anderson',
+                'action': 'READ',
+                'method': 'GET',
+                'timestamp': (datetime.now() - timedelta(minutes=15)).isoformat()
+            },
+            {
+                'id': 'AUD_97645',
+                'who': 'doctor@healthai.com',
+                'endpoint': '/api/patients/P002',
+                'patient_id': 'P002',
+                'patient_name': 'Sarah Miller',
+                'action': 'READ',
+                'method': 'GET',
+                'timestamp': (datetime.now() - timedelta(hours=2)).isoformat()
+            }
+        ]
         
         # Initial mock patient timelines
         self.timelines = {
@@ -132,3 +158,26 @@ class DatabaseManager:
             'avg_wait_time': '12 min',
             'ai_accuracy': 94.8
         }
+
+    async def log_audit_event(self, event_data: Dict) -> bool:
+        event_data['id'] = f"AUD_{random.randint(10000, 99999)}"
+        if 'timestamp' not in event_data:
+            event_data['timestamp'] = datetime.now().isoformat()
+        
+        p_id = event_data.get('patient_id')
+        if p_id and p_id in self.patients:
+            event_data['patient_name'] = self.patients[p_id]['name']
+        else:
+            event_data['patient_name'] = "Unknown Patient"
+
+        self.audit_logs.insert(0, event_data)
+        return True
+
+    async def get_audit_logs(self) -> List[Dict]:
+        return self.audit_logs
+
+    async def update_consent_status(self, patient_id: str, status: str) -> bool:
+        if patient_id in self.patients:
+            self.patients[patient_id]['consent_status'] = status
+            return True
+        return False

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { Network, Maximize2, ZoomIn, ZoomOut } from 'lucide-react'
+import { Network, Maximize2, ZoomIn, ZoomOut, Zap } from 'lucide-react'
 import './GraphVisualization.css'
 
-function GraphVisualization({ graphData }) {
+function GraphVisualization({ graphData, benchmarkRunning, setBenchmarkRunning, highlightedNodes = [], highlightedEdges = [] }) {
   const canvasRef = useRef(null)
   const [selectedNode, setSelectedNode] = useState(null)
   const [nodes] = useState([
@@ -43,11 +43,17 @@ function GraphVisualization({ graphData }) {
       const toNode = nodes.find(n => n.id === edge.to)
       
       if (fromNode && toNode) {
+        const isHighlighted = highlightedEdges.some(he => he.from === edge.from && he.to === edge.to)
         ctx.beginPath()
         ctx.moveTo(fromNode.x, fromNode.y)
         ctx.lineTo(toNode.x, toNode.y)
-        ctx.strokeStyle = `rgba(46, 134, 171, ${edge.confidence})`
-        ctx.lineWidth = 2 + edge.confidence * 2
+        if (isHighlighted) {
+          ctx.strokeStyle = '#F39C12'
+          ctx.lineWidth = 5
+        } else {
+          ctx.strokeStyle = `rgba(46, 134, 171, ${edge.confidence})`
+          ctx.lineWidth = 2 + edge.confidence * 2
+        }
         ctx.stroke()
 
         // Draw edge label
@@ -69,12 +75,22 @@ function GraphVisualization({ graphData }) {
         test: '#27AE60'
       }
 
+      const isHighlighted = highlightedNodes.includes(node.id)
+
+      if (isHighlighted) {
+        // Draw glowing outer ring
+        ctx.beginPath()
+        ctx.arc(node.x, node.y, 38, 0, 2 * Math.PI)
+        ctx.fillStyle = 'rgba(243, 156, 18, 0.4)'
+        ctx.fill()
+      }
+
       ctx.beginPath()
       ctx.arc(node.x, node.y, 30, 0, 2 * Math.PI)
       ctx.fillStyle = colors[node.type] || '#95A5A6'
       ctx.fill()
-      ctx.strokeStyle = 'white'
-      ctx.lineWidth = 3
+      ctx.strokeStyle = isHighlighted ? '#F39C12' : 'white'
+      ctx.lineWidth = isHighlighted ? 4 : 3
       ctx.stroke()
 
       // Draw label
@@ -107,6 +123,26 @@ function GraphVisualization({ graphData }) {
       <div className="graph-header">
         <h3><Network size={20} /> Live Knowledge Graph</h3>
         <div className="graph-controls">
+          <button 
+            onClick={() => setBenchmarkRunning(true)} 
+            disabled={benchmarkRunning}
+            style={{
+              background: benchmarkRunning ? '#ccc' : 'linear-gradient(135deg, #e74c3c, #9b59b6)',
+              color: 'white',
+              border: 'none',
+              borderRadius: '6px',
+              padding: '6px 14px',
+              fontSize: '12px',
+              fontWeight: 600,
+              cursor: benchmarkRunning ? 'not-allowed' : 'pointer',
+              marginRight: '8px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '4px'
+            }}
+          >
+            <Zap size={14} /> Run Benchmark
+          </button>
           <button><ZoomIn size={16} /></button>
           <button><ZoomOut size={16} /></button>
           <button><Maximize2 size={16} /></button>

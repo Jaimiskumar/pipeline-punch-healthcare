@@ -13,6 +13,10 @@ import asyncio
 import os
 from datetime import datetime
 import httpx
+from dotenv import load_dotenv
+
+load_dotenv()
+
 
 from agents.orchestrator import AgentOrchestrator
 from agents.symptom_questionnaire_agent import SymptomQuestionnaireAgent
@@ -21,6 +25,7 @@ from agents.doctor_recommendation_agent import DoctorRecommendationAgent
 from agents.medicine_blood_bank_agent import MedicineBloodBankAgent
 from services.multilingual_service import MultilingualManager
 from services.text_to_speech_service import TextToSpeechService
+from agents.ews_agent import EWSAgent
 try:
     from ml_models.radiology_model import RadiologyModel
     from ml_models.symptom_classifier import SymptomClassifier
@@ -57,6 +62,36 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Audit logging middleware
+@app.middleware("http")
+async def audit_logging_middleware(request: Request, call_next):
+    path = request.url.path
+    response = await call_next(request)
+    
+    # Log patient record accesses
+    if path.startswith("/api/patients/") and not path.endswith("/ews") and db:
+        parts = path.split("/")
+        if len(parts) >= 4:
+            patient_id = parts[3]
+            auth_header = request.headers.get("Authorization", "")
+            who = "doctor@healthai.com" # default
+            if "patient" in path or "patient" in auth_header:
+                who = "patient@healthai.com"
+                
+            try:
+                await db.log_audit_event({
+                    "who": who,
+                    "endpoint": path,
+                    "patient_id": patient_id,
+                    "action": "READ" if request.method == "GET" else "WRITE",
+                    "method": request.method
+                })
+            except Exception as e:
+                print(f"Error logging patient access: {e}")
+                
+    return response
+
+
 # Initialize services
 orchestrator = AgentOrchestrator()
 symptom_questionnaire = SymptomQuestionnaireAgent()
@@ -65,6 +100,7 @@ doctor_agent = DoctorRecommendationAgent()
 medicine_agent = MedicineBloodBankAgent()
 multilingual_manager = MultilingualManager()
 tts_service = TextToSpeechService()
+ews_agent = EWSAgent()
 
 # Optional services (if available)
 if RadiologyModel:
@@ -170,6 +206,17 @@ class QueueResolveRequest(BaseModel):
 class PublicHealthChatRequest(BaseModel):
     message: str
     language: str = "en"
+
+class CopilotChatRequest(BaseModel):
+    message: str
+    patient_id: Optional[str] = None
+    role: Optional[str] = "patient"
+    language: Optional[str] = "en"
+
+class ConsentUpdateRequest(BaseModel):
+    status: str
+
+
 
 @app.on_event("startup")
 async def startup_event():
@@ -413,6 +460,81 @@ async def get_patient(patient_id: str):
         **patient,
         'timeline': timeline
     }
+
+@app.get("/api/patients/{patient_id}/ews")
+async def get_patient_ews(patient_id: str):
+    """Get calculated Early Warning Score (NEWS2-style) for a patient"""
+    # Fetch patient context from db if available
+    patient = None
+    if db:
+        try:
+            patient = await db.get_patient(patient_id)
+        except Exception as e:
+            print(f"Error getting patient for EWS endpoint: {e}")
+            
+    # Fallback to local mock patients if db is unavailable or patient is not found
+    if not patient:
+        mock_patients = {
+            'P001': {
+                'name': 'John Anderson',
+                'conditions': ['Hypertension', 'Type 2 Diabetes'],
+                'vitals': {'bp': '130/85', 'heart_rate': 78, 'temperature': 98.6}
+            },
+            'P002': {
+                'name': 'Sarah Miller',
+                'conditions': ['Asthma'],
+                'vitals': {'bp': '118/76', 'heart_rate': 72, 'temperature': 98.4}
+            }
+        }
+        patient = mock_patients.get(patient_id, mock_patients['P001'])
+
+    try:
+        vitals = patient.get('vitals', {})
+        conditions = patient.get('conditions', [])
+        
+        ews_result = ews_agent.compute_ews(vitals, conditions, patient_id)
+        return ews_result
+    except Exception as e:
+        return {
+            "score": 2,
+            "band": "green",
+            "message": f"Clinical monitoring active. Fallback score due to error: {str(e)}",
+            "trend": [1, 2, 1, 3, 2, 1, 2]
+        }
+
+
+@app.get("/api/compliance/logs")
+async def get_compliance_logs():
+    """Get all patient record access audit logs"""
+    if db:
+        try:
+            logs = await db.get_audit_logs()
+            return {"logs": logs}
+        except Exception as e:
+            print(f"Error fetching audit logs: {e}")
+    return {"logs": []}
+
+
+@app.post("/api/patients/{patient_id}/consent")
+async def update_patient_consent(patient_id: str, request: ConsentUpdateRequest):
+    """Update patient consent status"""
+    if db:
+        try:
+            success = await db.update_consent_status(patient_id, request.status)
+            if success:
+                # Log this consent action
+                await db.log_audit_event({
+                    "who": "doctor@healthai.com",
+                    "endpoint": f"/api/patients/{patient_id}/consent",
+                    "patient_id": patient_id,
+                    "action": "WRITE",
+                    "method": "POST"
+                })
+                return {"success": True, "consent_status": request.status}
+        except Exception as e:
+            print(f"Error updating patient consent status: {e}")
+    raise HTTPException(status_code=404, detail="Patient not found")
+
 
 @app.get("/api/analytics/dashboard")
 async def get_dashboard_analytics():
@@ -1139,6 +1261,68 @@ async def public_health_chat(request: PublicHealthChatRequest):
     }
 
 
+@app.post("/api/copilot/chat")
+async def copilot_chat(request: CopilotChatRequest):
+    """
+    POST /api/copilot/chat - AI Clinical Co-Pilot streaming chat widget.
+    Reads patient context, runs agents or queries as tools, and streams response.
+    """
+    import json
+    # Fetch patient context if available
+    patient_context = None
+    if db:
+        try:
+            # Default patient is P001 if patient_id is not specified
+            patient_id = request.patient_id or "P001"
+            patient_context = await db.get_patient(patient_id)
+        except Exception as e:
+            print(f"Error fetching patient context for copilot: {e}")
+    
+    # Fallback to in-memory mock if db failed
+    if not patient_context:
+        patient_context = {
+            'id': 'P001',
+            'name': 'John Anderson',
+            'age': 45,
+            'gender': 'Male',
+            'blood_group': 'O+',
+            'conditions': ['Hypertension', 'Type 2 Diabetes'],
+            'medications': ['Metformin 500mg', 'Lisinopril 10mg'],
+            'vitals': {
+                'bp': '130/85',
+                'heart_rate': 78,
+                'temperature': 98.6,
+                'weight': 82,
+                'height': 175
+            }
+        }
+
+    try:
+        # Call the orchestrator
+        response_text = await orchestrator.stream_copilot_chat(
+            message=request.message,
+            patient_context=patient_context,
+            role=request.role or "patient"
+        )
+    except Exception as e:
+        # Graceful fallback in case of errors
+        response_text = f"Hello, I am the Clinical Co-Pilot. We encountered an issue connecting to some of our background agents: {str(e)}. However, I can still confirm patient record vitals: BP {patient_context['vitals']['bp']}, HR {patient_context['vitals']['heart_rate']}. Please try again shortly."
+
+    # Return a streaming response
+    async def event_generator():
+        try:
+            words = response_text.split(" ")
+            for i, word in enumerate(words):
+                chunk = word + (" " if i < len(words) - 1 else "")
+                yield f"data: {json.dumps({'token': chunk})}\n\n"
+                await asyncio.sleep(0.04) # 40ms delay for natural typing feel
+        except asyncio.CancelledError:
+            pass
+
+    return StreamingResponse(event_generator(), media_type="text/event-stream")
+
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
+

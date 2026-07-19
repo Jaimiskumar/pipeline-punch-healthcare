@@ -20,10 +20,13 @@ import {
   FileText,
   Bell,
   ArrowLeftRight,
-  MessageSquare
+  MessageSquare,
+  Trophy,
+  ShieldAlert
 } from 'lucide-react'
 
 // Existing Admin/Clinician components
+import CompetitiveLandscape from './pages/CompetitiveLandscape'
 import Dashboard from './pages/Dashboard'
 import RadiologyHub from './pages/RadiologyHub'
 import SymptomAnalysis from './pages/SymptomAnalysis'
@@ -32,6 +35,7 @@ import CareCoordination from './pages/CareCoordination'
 import Analytics from './pages/Analytics'
 import AISymptomAssessment from './components/AISymptomAssessment'
 import TriageQueueDashboard from './pages/TriageQueueDashboard'
+import Compliance from './pages/Compliance'
 
 // New Patient Portal components
 import PortalLanding from './pages/PortalLanding'
@@ -43,6 +47,7 @@ import PatientAppointments from './pages/PatientAppointments'
 import PatientMedicalRecords from './pages/PatientMedicalRecords'
 import PatientNotifications from './pages/PatientNotifications'
 import PatientChatbot from './pages/PatientChatbot'
+import CopilotWidget from './components/CopilotWidget'
 
 import './App.css'
 
@@ -290,6 +295,7 @@ function PatientPortalLayout({ sidebarOpen, setSidebarOpen, handleLogout }) {
           <Route path="/notifications" element={<PatientNotifications />} />
         </Routes>
       </main>
+      <CopilotWidget />
     </div>
   )
 }
@@ -344,6 +350,16 @@ function HospitalPortalLayout({ sidebarOpen, setSidebarOpen, handleLogout }) {
             <BarChart3 size={20} />
             {sidebarOpen && <span>Analytics</span>}
           </NavLink>
+          
+          <NavLink to="/admin/landscape" className={({ isActive }) => isActive ? 'nav-item active' : 'nav-item'}>
+            <Trophy size={20} />
+            {sidebarOpen && <span>Competitive Landscape</span>}
+          </NavLink>
+
+          <NavLink to="/admin/compliance" className={({ isActive }) => isActive ? 'nav-item active' : 'nav-item'}>
+            <ShieldAlert size={20} />
+            {sidebarOpen && <span>Compliance & Consent</span>}
+          </NavLink>
         </nav>
         
         <div className="sidebar-footer">
@@ -368,8 +384,11 @@ function HospitalPortalLayout({ sidebarOpen, setSidebarOpen, handleLogout }) {
           <Route path="/coordination" element={<CareCoordination />} />
           <Route path="/radiology" element={<RadiologyHub />} />
           <Route path="/analytics" element={<Analytics />} />
+          <Route path="/landscape" element={<CompetitiveLandscape />} />
+          <Route path="/compliance" element={<Compliance />} />
         </Routes>
       </main>
+      <CopilotWidget />
     </div>
   )
 }

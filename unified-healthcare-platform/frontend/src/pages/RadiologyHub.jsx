@@ -35,6 +35,7 @@ function RadiologyHub() {
   const [summary, setSummary] = useState(null)
   const [matrixResult, setMatrixResult] = useState(null)
   const [error, setError] = useState('')
+  const [overlayOpacity, setOverlayOpacity] = useState(0.5)
   const risApiUrl = (import.meta.env.VITE_RIS_API_URL || 'http://127.0.0.1:8010').replace(/\/$/, '')
 
   const modelEntries = useMemo(() => Object.entries(matrixResult?.models || {}), [matrixResult])
@@ -411,9 +412,49 @@ function RadiologyHub() {
 
               {summary.heatmap && (
                 <div style={{ padding: '16px', background: '#F8FAFB', borderRadius: '12px', marginBottom: '20px', border: '1px solid #E1E8ED' }}>
-                  <h4 style={{ fontSize: '15px', fontWeight: 700, color: '#0A2540', marginBottom: '12px' }}>Top Model Composite</h4>
-                  <div style={{ borderRadius: '12px', overflow: 'hidden', border: '1px solid #E1E8ED', background: 'white' }}>
-                    <img src={summary.heatmap} alt="Top model composite" style={{ width: '100%', display: 'block' }} />
+                  <h4 style={{ fontSize: '15px', fontWeight: 700, color: '#0A2540', marginBottom: '12px' }}>Interactive Grad-CAM Transparency</h4>
+                  <div style={{ position: 'relative', width: '100%', borderRadius: '12px', overflow: 'hidden', border: '1px solid #E1E8ED', background: '#000' }}>
+                    {/* Base Image */}
+                    <img src={preview} alt="Base scan" style={{ width: '100%', display: 'block' }} />
+                    {/* Heatmap Overlay */}
+                    <img 
+                      src={summary.heatmap} 
+                      alt="Top model composite" 
+                      style={{ 
+                        position: 'absolute', 
+                        top: 0, 
+                        left: 0, 
+                        width: '100%', 
+                        height: '100%', 
+                        display: 'block', 
+                        opacity: overlayOpacity,
+                        pointerEvents: 'none'
+                      }} 
+                    />
+                  </div>
+                  {/* Opacity Control Slider */}
+                  <div style={{ marginTop: '16px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                    <div style={{ display: 'flex', justifycontent: 'space-between', justifyContent: 'space-between', fontSize: '13px', color: '#2C3E50', fontWeight: '600' }}>
+                      <span>Raw Scan (0%)</span>
+                      <span style={{ color: '#1B4F72', background: '#EBF5FB', padding: '2px 8px', borderRadius: '4px' }}>AI Overlay: {Math.round(overlayOpacity * 100)}%</span>
+                      <span>Ensemble AI (100%)</span>
+                    </div>
+                    <input 
+                      type="range" 
+                      min="0" 
+                      max="1" 
+                      step="0.05" 
+                      value={overlayOpacity}
+                      onChange={(e) => setOverlayOpacity(Number(e.target.value))}
+                      style={{
+                        width: '100%',
+                        height: '6px',
+                        borderRadius: '3px',
+                        background: '#E1E8ED',
+                        outline: 'none',
+                        cursor: 'pointer'
+                      }}
+                    />
                   </div>
                 </div>
               )}

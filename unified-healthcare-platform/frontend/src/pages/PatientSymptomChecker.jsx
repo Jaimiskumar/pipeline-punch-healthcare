@@ -24,18 +24,60 @@ function PatientSymptomChecker() {
   const [symptoms, setSymptoms] = useState('')
   const [severity, setSeverity] = useState(5)
   const [voiceSimulating, setVoiceSimulating] = useState(false)
+  const [isRecording, setIsRecording] = useState(false)
   
   // Results
   const [loading, setLoading] = useState(false)
   const [triageResult, setTriageResult] = useState(null)
 
-  const handleVoiceInputSimulate = () => {
+  const handleVoiceInput = () => {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition
+    if (SpeechRecognition) {
+      const recognition = new SpeechRecognition()
+      recognition.continuous = false
+      recognition.interimResults = false
+      recognition.lang = 'en-US'
+
+      recognition.onstart = () => {
+        setIsRecording(true)
+        setVoiceSimulating(true)
+        setSymptoms('Listening...')
+      }
+
+      recognition.onerror = (event) => {
+        console.error('Speech recognition error, falling back to simulator:', event)
+        setIsRecording(false)
+        setVoiceSimulating(false)
+        runSimulateVoice()
+      }
+
+      recognition.onend = () => {
+        setIsRecording(false)
+        setVoiceSimulating(false)
+      }
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript
+        setSymptoms(transcript)
+      }
+
+      recognition.start()
+    } else {
+      // Fallback
+      runSimulateVoice()
+    }
+  }
+
+  const runSimulateVoice = () => {
     setVoiceSimulating(true)
     const text = 'Severe chest tightness, stabbing pain in left shoulder, feeling dizzy and short of breath.'
     let i = 0
     setSymptoms('')
     const interval = setInterval(() => {
-      setSymptoms(prev => prev + text.charAt(i))
+      setSymptoms(prev => {
+        const base = prev === 'Listening...' ? '' : prev
+        return base + text.charAt(i)
+      })
       i++
       if (i >= text.length) {
         clearInterval(interval)
@@ -170,12 +212,14 @@ function PatientSymptomChecker() {
             <div className="label-with-action">
               <label>Symptom Description</label>
               <button 
-                className={`voice-simulate-btn ${voiceSimulating ? 'active' : ''}`}
-                onClick={handleVoiceInputSimulate}
-                disabled={voiceSimulating}
+                className={`voice-simulate-btn ${voiceSimulating || isRecording ? 'active' : ''}`}
+                onClick={handleVoiceInput}
+                disabled={voiceSimulating || isRecording}
               >
                 <Mic size={14} />
-                <span>{voiceSimulating ? 'Voice Input Simulating...' : 'Simulate Voice Input'}</span>
+                <span>
+                  {isRecording ? 'Listening (Speak)...' : voiceSimulating ? 'Voice Input Simulating...' : 'Describe Symptoms via Voice'}
+                </span>
               </button>
             </div>
             <textarea 

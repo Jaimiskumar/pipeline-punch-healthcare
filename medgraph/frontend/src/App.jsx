@@ -13,6 +13,9 @@ function App() {
   const [mode, setMode] = useState('patient') // patient or doctor
   const [currentAnalysis, setCurrentAnalysis] = useState(null)
   const [graphData, setGraphData] = useState(null)
+  const [benchmarkRunning, setBenchmarkRunning] = useState(false)
+  const [highlightedNodes, setHighlightedNodes] = useState([])
+  const [highlightedEdges, setHighlightedEdges] = useState([])
 
   return (
     <Router>
@@ -38,8 +41,19 @@ function App() {
         </div>
         
         <div className="bottom-panel">
-          <GraphVisualization graphData={graphData} />
-          <GraphRAGComparison />
+          <GraphVisualization 
+            graphData={graphData} 
+            benchmarkRunning={benchmarkRunning}
+            setBenchmarkRunning={setBenchmarkRunning}
+            highlightedNodes={highlightedNodes}
+            highlightedEdges={highlightedEdges}
+          />
+          <GraphRAGComparison 
+            benchmarkRunning={benchmarkRunning}
+            setBenchmarkRunning={setBenchmarkRunning}
+            setHighlightedNodes={setHighlightedNodes}
+            setHighlightedEdges={setHighlightedEdges}
+          />
         </div>
       </div>
     </Router>

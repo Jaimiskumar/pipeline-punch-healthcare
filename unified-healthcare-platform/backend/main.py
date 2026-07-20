@@ -1134,117 +1134,161 @@ async def public_health_chat(request: PublicHealthChatRequest):
     msg = request.message.lower().strip()
     lang = request.language.lower().strip()
     
-    responses = {
-        "en": {
-            "emergency": "⚠️ WARNING: This sounds like a critical emergency (chest pain/severe breathing issues). Please dial 911 immediately or go to the nearest emergency ward. Bed allocations can be requested in the Hospitals tab.",
-            "malaria": "🦟 Malaria Prevention:\n1. Use mosquito nets treated with insecticide.\n2. Apply insect repellent (DEET).\n3. Keep your surroundings clean and drain stagnant water.\n4. Consult a doctor immediately if you experience high fever, chills, or headache.",
-            "water": "💧 Clean Water & Sanitation:\n1. Drink boiled or filtered water.\n2. Keep water storage containers closed.\n3. Wash hands frequently with soap.\n4. Avoid raw food washed with untreated tap water.",
-            "flu": "🤒 Influenza & Cough Care:\n1. Rest and isolate from others to prevent spread.\n2. Stay hydrated with clean warm fluids.\n3. Take paracetamol for fever, if advised by a doctor.\n4. Wear a mask. Seek emergency care if you experience breathing difficulties.",
-            "diabetes": "🍭 Diabetes & Sugar Management:\n1. Limit intake of sugar and refined carbohydrates.\n2. Incorporate fiber-rich foods, whole grains, and lean proteins.\n3. Exercise regularly to improve insulin sensitivity.\n4. Monitor your blood glucose levels and take medications as prescribed.",
-            "hypertension": "❤️ Hypertension & Blood Pressure Care:\n1. Reduce sodium (salt) intake.\n2. Follow a heart-healthy diet rich in fruits and vegetables (DASH diet).\n3. Manage stress through relaxation techniques or mild exercise.\n4. Avoid smoking and limit alcohol consumption.",
-            "vaccine": "💉 Vaccination & Immunity:\n1. Stay up to date with age-appropriate immunizations.\n2. Vaccines protect you and your community from preventable diseases (polio, measles, flu, COVID).\n3. Consult your local healthcare center for free immunization clinics.",
-            "nutrition": "🥗 General Nutrition & Diet Advice:\n1. Eat a balanced diet with plenty of colorful vegetables, fruits, and healthy fats.\n2. Hydrate primarily with clean water instead of sugary drinks.\n3. Ensure adequate intake of vitamins (Vitamins C, D, and Zinc) to support immunity.",
-            "default": "Hello! I am your AI Public Health Assistant. I can help answer questions about hygiene, clean water, malaria prevention, or flu care. You can ask me in English, Hindi, Spanish, Marathi, or Gujarati! (For emergency triage, please use the Symptom Checker page)."
-        },
-        "hi": {
-            "emergency": "⚠️ चेतावनी: यह एक गंभीर आपातकाल लग रहा है (छाती में दर्द/सांस की समस्या)। कृपया तुरंत आपातकालीन नंबर डायल करें या नजदीकी आपातकालीन वार्ड में जाएं। बेड आवंटन 'Hospitals' टैब में किया जा सकता है।",
-            "malaria": "🦟 मलेरिया से बचाव:\n1. कीटनाशक युक्त मच्छरदानी का प्रयोग करें।\n2. मच्छर भगाने वाली क्रीम का प्रयोग करें।\n3. अपने आसपास सफाई रखें और रुके हुए पानी को निकालें।\n4. तेज बुखार, ठंड लगना या सिरदर्द होने पर तुरंत डॉक्टर से सलाह लें।",
-            "water": "💧 स्वच्छ पेयजल और स्वच्छता:\n1. पानी को उबालकर या छानकर पिएं।\n2. पानी रखने के बर्तनों को हमेशा ढककर रखें।\n3. साबुन से बार-बार हाथ धोएं।\n4. अनुपचारित नल के पानी से धोया हुआ कच्चा भोजन न खाएं।",
-            "flu": "🤒 इन्फ्लुएंजा और खांसी की देखभाल:\n1. आराम करें और दूसरों से दूरी बनाएं ताकि फैलाव को रोका जा सके।\n2. पर्याप्त मात्रा में गुनगुना पानी पिएं।\n3. डॉक्टर की सलाह पर बुखार के लिए पैरासिटामोल लें।\n4. मास्क पहनें। सांस लेने में कठिनाई होने पर तुरंत इलाज कराएं।",
-            "diabetes": "🍭 मधुमेह और शर्करा प्रबंधन:\n1. चीनी और परिष्कृत कार्बोहाइड्रेट का सेवन सीमित करें।\n2. फाइबर युक्त खाद्य पदार्थ, साबुत अनाज और प्रोटीन शामिल करें।\n3. इंसुलिन संवेदनशीलता में सुधार के लिए नियमित रूप से व्यायाम करें।\n4. अपने रक्त ग्लूकोज स्तर की निगरानी करें और निर्धारित दवाएं लें।",
-            "hypertension": "❤️ उच्च रक्तचाप और बीपी की देखभाल:\n1. सोडियम (नमक) का सेवन कम करें।\n2. फलों और सब्जियों से भरपूर हृदय-स्वस्थ आहार (DASH डाइट) का पालन करें।\n3. विश्राम तकनीकों या हल्के व्यायाम के माध्यम से तनाव का प्रबंधन करें।\n4. धूम्रपान से बचें और शराब का सेवन सीमित करें।",
-            "vaccine": "💉 टीकाकरण और प्रतिरक्षा:\n1. आयु-उपयुक्त टीकाकरण के साथ अपडेट रहें।\n2. टीके आपको और आपके समुदाय को रोके जा सकने वाले रोगों (पोलियो, खसरा, फ्लू, कोविड) से बचाते हैं।\n3. मुफ्त टीकाकरण क्लीनिक के लिए अपने स्थानीय स्वास्थ्य केंद्र से संपर्क करें।",
-            "nutrition": "🥗 पोषण और आहार संबंधी सलाह:\n1. रंग-बिरंगी सब्जियों, फलों और स्वस्थ वसा से भरपूर संतुलित आहार लें।\n2. शर्करा युक्त पेय पदार्थों के बजाय मुख्य रूप से स्वच्छ पानी पिएं।\n3. प्रतिरक्षा प्रणाली का समर्थन करने के लिए विटामिन (विटामिन सी, डी और जिंक) का पर्याप्त सेवन सुनिश्चित करें।\n4. आपातकालीन जांच के लिए कृपया 'Symptom Checker' का उपयोग करें।",
-            "default": "नमस्ते! मैं आपका जन स्वास्थ्य एआई सहायक हूँ। मैं आपको स्वच्छता, स्वच्छ पेयजल, मलेरिया से बचाव या फ्लू की देखभाल के बारे में जानकारी दे सकता हूँ। आप मुझसे हिंदी, अंग्रेजी, स्पैनिश, मराठी या गुजराती में पूछ सकते हैं! (आपातकालीन जांच के लिए कृपया 'Symptom Checker' का उपयोग करें)।"
-        },
-        "es": {
-            "emergency": "⚠️ ADVERTENCIA: Esto parece una emergencia crítica (dolor de pecho o dificultad respiratoria). Llame al 911 de inmediato o diríjase a la sala de emergencias más cercana. Las camas se pueden reservar en la sección de Hospitales.",
-            "malaria": "🦟 Prevención de la Malaria:\n1. Use mosquiteros tratados con insecticida.\n2. Aplique repelente de insectos (DEET).\n3. Mantenga limpio su entorno y elimine el agua estancada.\n4. Consulte a un médico si presenta fiebre alta, escalofríos o dolor de cabeza.",
-            "water": "💧 Agua Limpia y Saneamiento:\n1. Beba agua hervida o filtrada.\n2. Mantenga cerrados los recipientes de almacenamiento de agua.\n3. Lávese las manos con frecuencia con agua y jabón.\n4. Evite comer alimentos crudos lavados con agua del grifo no tratada.",
-            "flu": "🤒 Cuidado de la Gripe y Tos:\n1. Descanse y aíslese para evitar contagios.\n2. Manténgase hidratado con líquidos tibios y limpios.\n3. Tome paracetamol para la fiebre si lo aconseja un médico.\n4. Use mascarilla. Busque ayuda médica inmediata si tiene dificultad para respirar.",
-            "diabetes": "🍭 Manejo de la Diabetes y Azúcar:\n1. Limite el consumo de azúcar y carbohidratos refinados.\n2. Incorpore alimentos ricos en fibra, cereales integrales y proteínas magras.\n3. Ejercítese regularmente para mejorar la sensibilidad a la insulina.\n4. Controle sus niveles de glucosa en sangre y tome los medicamentos según lo prescrito.",
-            "hypertension": "❤️ Cuidado de la Hipertensión y Presión Arterial:\n1. Reduzca el consumo de sodio (sal).\n2. Siga una dieta saludable para el corazón rica en frutas y verduras (dieta DASH).\n3. Controle el estrés mediante técnicas de relajación o ejercicio moderado.\n4. Evite fumar y limite el consumo de alcohol.",
-            "vaccine": "💉 Vacunación e Inmunidad:\n1. Manténgase al día con las vacunas adecuadas para su edad.\n2. Las vacunas lo protegen a usted y a su comunidad de enfermedades prevenibles (polio, sarampión, gripe, COVID).\n3. Consulte a su centro de salud local para clínicas de vacunación gratuitas.",
-            "nutrition": "🥗 Consejos de Inmunología y Dieta:\n1. Consuma una dieta equilibrada con abundantes verduras coloridas, frutas y grasas saludables.\n2. Hidrátese principalmente con agua limpia en lugar de bebidas azucaradas.\n3. Asegure una ingesta adecuada de vitaminas (Vitaminas C, D y Zinc) para apoyar la inmunidad.",
-            "default": "¡Hola! Soy su Asistente de Salud Pública con IA. Puedo responder preguntas sobre higiene, agua potable, prevención de malaria o gripe. ¡Pregúnteme en inglés, español, hindi, marathi o gujarati! (Para urgencias, use el Evaluador de Síntomas)."
-        },
-        "mr": {
-            "emergency": "⚠️ चेतावणी: ही गंभीर आणीबाणी वाटत आहे (छातीत दुखणे/श्वासाचा त्रास). कृपया त्वरित आणीबाणी सेवांशी संपर्क साधा किंवा जवळच्या रुग्णालयात जा. बेडचे आरक्षण 'Hospitals' टॅबमध्ये केले जाऊ शकते.",
-            "malaria": "🦟 हिवताप (मलेरिया) प्रतिबंध:\n1. कीटकनाशकयुक्त मच्छरदाणी वापरा.\n2. डास प्रतिबंधक क्रीम वापरा.\n3. परिसर स्वच्छ ठेवा आणि साचलेले पाणी काढून टाका.\n4. ताप, थंडी किंवा डोकेदुखी जाणवल्यास त्वरित डॉक्टरांचा सल्ला घ्या.",
-            "water": "💧 स्वच्छ पाणी आणि स्वच्छता:\n1. पाणी उकळून किंवा गाळून प्या.\n2. पाण्याची भांडी नेहमी झाकून ठेवा.\n3. साबणाने वारंवार हात धुवा.\n4. दूषित नळाच्या पाण्याने धुवलेले कच्चे अन्न खाणे टाळा.",
-            "flu": "🤒 फ्लू आणि खोकला काळजी:\n1. विश्रांती घ्या आणि इतरांपासून दूर रहा जेणेकरून प्रसार रोखता येईल.\n2. कोमट आणि स्वच्छ द्रव पदार्थ प्या.\n3. ताप असल्यास डॉक्टरांच्या सल्ल्याने पॅरासिटामॉल घ्या.\n4. मास्क वापरा. श्वास घेण्यास त्रास झाल्यास त्वरित डॉक्टरांकडे जा.",
-            "diabetes": "🍭 मधुमेह आणि साखर नियंत्रण:\n1. साखर आणि मैद्याच्या पदार्थांचे सेवन मर्यादित करा.\n2. फायबरयुक्त अन्न, तृणधान्ये आणि प्रथिनांचा आहारात समावेश करा.\n3. इन्सुलिन संवेदनशीलता सुधारण्यासाठी नियमित व्यायाम करा.\n4. रक्तातील साखरेची पातळी तपासा आणि डॉक्टरांच्या सल्ल्याने औषधे घ्या.",
-            "hypertension": "❤️ उच्च रक्तदाब आणि बीपी काळजी:\n1. सोडियम (मीठ) कमी प्रमाणात खा.\n2. फळे आणि भाज्यांनी समृद्ध हृदय-निरोगी आहाराचे पालन करा (DASH आहार).\n3. विश्रांती किंवा सौम्य व्यायामाद्वारे ताणतणाव व्यवस्थापित करा.\n4. धूम्रपान टाळा आणि अल्कोहोल मर्यादित करा.",
-            "vaccine": "💉 लसीकरण आणि प्रतिकारशक्ती:\n1. वयानुसार आवश्यक असलेल्या सर्व लसी वेळेवर घ्या.\n2. लसी आपले आणि समाजाचे प्रतिबंधात्मक आजारांपासून (पोलिओ, गोवर, फ्लू, कोविड) रक्षण करतात.\n3. मोफत लसीकरणासाठी स्थानिक आरोग्य केंद्राशी संपर्क साधा.",
-            "nutrition": "🥗 पोषण आणि आहार सल्ला:\n1. विविध प्रकारच्या पालेभाज्या, फळे आणि निरोगी चरबीयुक्त संतुलित आहार घ्या.\n2. गोड पेयांऐवजी मुख्यत्वे स्वच्छ आणि शुद्ध पाणी प्या.\n3. प्रतिकारशक्ती वाढवण्यासाठी जीवनसत्त्वे (व्हिटॅमिन सी, डी आणि झिंक) पुरेशा प्रमाणात घ्या.",
-            "default": "नमस्कार! मी आपला जन आरोग्य एआय सहाय्यक आहे. मी आपल्याला स्वच्छता, स्वच्छ पाणी, मलेरिया प्रतिबंध आणि फ्लू काळजीबद्दल माहिती देऊ शकतो. आपण मला मराठी, इंग्रजी, हिंदी, स्पॅनिश किंवा गुजराती मध्ये विचारू शकता! (तात्काळ तपासणीसाठी कृपया 'Symptom Checker' वापरा)."
-        },
-        "gu": {
-            "emergency": "⚠️ ચેતવણી: આ ગંભીર કટોકટી લાગે છે (છાતીમાં દુખાવો/શ્વાસની તકલીફ). કૃપા કરીને તાત્કાલિક હોસ્પિટલનો સંપર્ક કરો અથવા નજીકની ઇમરજન્સી વોર્ડમાં જાઓ. બેડ રિઝર્વેશન 'Hospitals' સેક્શનમાં થઈ શકે છે.",
-            "malaria": "🦟 મેલેરિયાથી બચાવ:\n1. મચ્છરદાનીનો ઉપયોગ કરો.\n2. મચ્છર ભગાડવાની ક્રીમ લગાવો.\n3. આસપાસ સફાઈ રાખો અને ભરાયેલા પાણીનો નિકાલ કરો.\n4. તીવ્ર તાવ, ઠંડી કે માથાનો દુખાવો થાય તો તાત્કાલિક ડોક્ટરની સલાહ લો.",
-            "water": "💧 સ્વચ્છ પાણી અને સ્વચ્છતા:\n1. પાણીને ઉકાળીને અથવા ગાળીને પીવો.\n2. પાણી રાખવાના વાસણો ઢાંકીને રાખો.\n3. સાબુથી વારંવાર હાથ ધોવો.\n4. બિન-ઉપચારિત નળના પાણીથી ધોયેલું કાચું ભોજન ન ખાવ.",
-            "diabetes": "🍭 ડાયાબિટીસ અને શર્કરા સંભાળ:\n1. ખાંડ અને મેંદાની વસ્તુઓનું સેવન મર્યાદિત કરો.\n2. ફાઇબરયુક્ત ખોરાક, આખા અનાજ અને પ્રોટીનનો સમાવેશ કરો.\n3. ઇન્સ્યુલિન સેન્સિટિવિટી સુધારવા નિયમિત કસરત કરો.\n4. બ્લડ સુગર નિયમિત ચેક કરો અને ડોક્ટરની સૂચના મુજબ દવાઓ લો.",
-            "hypertension": "❤️ હાઈ બ્લડ પ્રેશર (બીપી) સંભાળ:\n1. નમક (મીઠું) ઓછું ખાવ.\n2. ફળો અને શાકભાજીથી ભરપૂર આહાર (DASH ડાયટ) લો.\n3. હળવી કસરત કે ધ્યાન દ્વારા તણાવ મુક્ત રહો.\n4. ધૂમ્રપાન ટાળો અને આલ્કોહોલનું સેવન મર્યાદિત કરો.",
-            "vaccine": "💉 રસીકરણ અને રોગપ્રતિકારક શક્તિ:\n1. સમયસર જરૂરી બધી રસીઓ મુકાવો.\n2. રસીઓ આપને અને સમાજને ચેપી રોગો (પોલિયો, ઓરી, ફ્લૂ, કોવિડ) થી બચાવે છે.\n3. મફત રસીકરણ માટે નજીકના આરોગ્ય કેન્દ્રનો સંપર્ક કરો.",
-            "nutrition": "🥗 પોષણ અને આહાર સંબંધી સલાહ:\n1. લીલા શાકભાજી, ફળો અને સારા ફેટ્સ યુક્ત સંતુલિત આહાર લો.\n2. સોફ્ટ ડ્રિંક્સને બદલે પૂરતું અને સ્વચ્છ પાણી પીવો.\n3. રોગપ્રતિકારક શક્તિ મજબૂત કરવા વિટામિન્સ (વિટામિન સી, ડી અને ઝીંક) પૂરતા પ્રમાણમાં મેળવો.",
-            "default": "નમસ્તે! હું આપનો જન આરોગ્ય એઆઈ સહાયક છું. હું આપને સ્વચ્છતા, પીવાના પાણી, મેલેરિયા બચાવ કે ફ્લૂની સારવાર વિશે માહિતી આપી શકું છું. આપ મને ગુજરાતી, હિન્દી, અંગ્રેજી, સ્પૅનિશ કે મરાઠીમાં પૂછી શકો છો! (ઇમરજન્સી તપાસ માટે 'Symptom Checker' નો ઉપયોગ કરો)."
-        }
-    }
-    
+    api_key = os.getenv("GEMINI_API_KEY")
+    text_response = None
     matched_key = None
     
-    emergency_keys = ["chest pain", "heart attack", "choking", "breathing issue", "stroke", "paralysis", "emergency", "911", "ambulance", "દુખાવો", "दर्द", "त्रास", "शॉक"]
-    malaria_keys = ["malaria", "mosquito", "net", "dengue", "chikungunya", "मलेरिया", "मच्छर", "डांस", "મેલેરિયા", "ડાહસ", "મેલેરિયા", "દાંત", "मलेरिया"]
-    water_keys = ["water", "drinking", "boiled", "clean", "hygiene", "sanitation", "toilet", "wash", "साबुन", "स्वच्छ", "पाणी", "પાણી", "ચોખ્ખું"]
-    flu_keys = ["flu", "fever", "cough", "cold", "sore throat", "infections", "खांसी", "बुखार", "खोंसी", "તાવ", "खोकला", "ताप"]
-    
-    # New health categories
-    diabetes_keys = ["diabet", "sugar", "insulin", "मधुमेह", "डायबिटीज", "ખાંડ", "સાકર", "ડાયાબિટીસ"]
-    hypertension_keys = ["bp", "blood pressure", "hypertension", "रक्तचाप", "બીપી", "દબાણ", "रक्तदाब"]
-    vaccine_keys = ["vaccin", "immuni", "टीका", "रसीकरण", "રસી", "लस"]
-    nutrition_keys = ["diet", "eat", "food", "nutrition", "vitamins", "भोजन", "ખોરાક", "આહાર", "જેવણ", "આહાર"]
-    
-    if any(k in msg for k in emergency_keys):
-        matched_key = "emergency"
-    elif any(k in msg for k in malaria_keys):
-        matched_key = "malaria"
-    elif any(k in msg for k in water_keys):
-        matched_key = "water"
-    elif any(k in msg for k in flu_keys):
-        matched_key = "flu"
-    elif any(k in msg for k in diabetes_keys):
-        matched_key = "diabetes"
-    elif any(k in msg for k in hypertension_keys):
-        matched_key = "hypertension"
-    elif any(k in msg for k in vaccine_keys):
-        matched_key = "vaccine"
-    elif any(k in msg for k in nutrition_keys):
-        matched_key = "nutrition"
+    if api_key:
+        lang_names = {
+            "en": "English",
+            "hi": "Hindi (हिंदी)",
+            "es": "Spanish (Español)",
+            "mr": "Marathi (मराठी)",
+            "gu": "Gujarati (ગુજરાતી)"
+        }
+        target_lang = lang_names.get(lang, "English")
         
-    lang_responses = responses.get(lang, responses["en"])
-    
-    if matched_key:
-        text_response = lang_responses.get(matched_key, lang_responses["default"])
-    else:
-        # Check for simple greetings
-        greetings = ["hello", "hi", "hey", "hola", "namaste", "नमस्ते", "नमस्कार", "नमसते"]
-        if any(g in msg for g in greetings) or len(msg) < 4:
-            matched_key = "default"
-            text_response = lang_responses["default"]
-        else:
-            # Dynamic Smart Query Generator
-            topic = extract_topic(request.message, lang)
-            matched_key = "dynamic"
-            
-            dynamic_replies = {
-                "en": f"Regarding your health question about '{topic}', HealthAI public health guidelines recommend:\n1. Maintain proper personal hygiene and sanitation to prevent transmission.\n2. Monitor any symptoms closely and consult a clinical specialist if they persist.\n3. Check nearest resource availability (beds, ICU, specialists) in the 'Hospitals' tab for specialized care.",
-                "hi": f"'{topic}' के बारे में आपके स्वास्थ्य संबंधी प्रश्न के संबंध में, जन स्वास्थ्य दिशानिर्देश सलाह देते हैं:\n1. संक्रमण को रोकने के लिए उचित व्यक्तिगत स्वच्छता और सफाई बनाए रखें।\n2. किसी भी लक्षण पर बारीकी से नज़र रखें और यदि वे बने रहते हैं तो चिकित्सक से परामर्श लें।\n3. विशिष्ट देखभाल के लिए 'Hospitals' टैब में निकटतम सुविधाओं (बिस्तर, आईसीयू, विशेषज्ञ) की उपलब्धता की जांच करें।",
-                "es": f"Con respecto a su pregunta de salud sobre '{topic}', las pautas de salud pública de HealthAI recomiendan:\n1. Mantener una higiene personal y un saneamiento adecuados para prevenir la transmisión.\n2. Controlar de cerca cualquier síntoma y consultar a un médico especialista si persisten.\n3. Verificar la disponibilidad de recursos cercanos (camas, UCI, especialistas) en la pestaña 'Hospitals' para atención especializada.",
-                "mr": f"'{topic}' बद्दल आपल्या आरोग्यविषयक प्रश्नाबाबत, जन आरोग्य मार्गदर्शक तत्त्वे खालीलप्रमाणे सल्ला देतात:\n1. संक्रमण रोखण्यासाठी वैयक्तिक स्वच्छता आणि योग्य स्वच्छता राखा.\n2. लक्षणांवर बारीक लक्ष ठेवा आणि त्रास कायम राहिल्यास डॉक्टरांचा सल्ला घ्या.\n3. विशिष्ट उपचारांसाठी 'Hospitals' टॅबमध्ये जवळच्या रुग्णालयांची उपलब्धता (बेड, आयसीयू, डॉक्टर) तपासा.",
-                "gu": f"'{topic}' અંગે તમારા આરોગ્ય પ્રશ્ન વિશે, જન આરોગ્ય માર્ગદર્શિકા નીચે મુજબ સલાહ આપે છે:\n1. ચેપ અટકાવવા માટે યોગ્ય વ્યક્તિગત સ્વચ્છતા અને સફાઈ જાળવો.\n2. કોઈપણ લક્ષણો પર નજીકથી નજર રાખો અને જો તકલીફ ચાલુ રહે તો ડોક્ટરની સલાહ લો.\n3. વિશિષ્ટ સારવાર માટે નજીકની હોસ્પિટલની માહિતી (બેડ, આઈસીયુ, ડોક્ટર) 'Hospitals' સેક્શનમાં મેળવો."
+        system_instruction = (
+            "You are the AI Public Health Assistant of the HealthAI Pro platform. "
+            "Your role is to educate the user and answer questions about disease prevention, hygiene, clean water, nutrition, vaccinations, and common infections. "
+            "IMPORTANT: Keep your response concise (under 4-5 bullet points or paragraphs), clean, professional, and formatted in markdown. "
+            "IMPORTANT: If the user describes a life-threatening emergency, immediately instruct them to seek emergency care or dial emergency services. "
+            f"CRITICAL: You MUST write your entire response in the {target_lang} language. Do NOT use English unless the requested language is English."
+        )
+        
+        prompt = f"System Instruction: {system_instruction}\n\nUser Message: {request.message}"
+        
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent?key={api_key}"
+        headers = {"Content-Type": "application/json"}
+        payload = {
+            "contents": [{"parts": [{"text": prompt}]}]
+        }
+        
+        try:
+            async with httpx.AsyncClient() as client:
+                res = await client.post(url, json=payload, headers=headers, timeout=12.0)
+                if res.status_code == 200:
+                    data = res.json()
+                    candidates = data.get("candidates", [])
+                    if candidates:
+                        text = candidates[0].get("content", {}).get("parts", [{}])[0].get("text", "")
+                        if text:
+                            text_response = text.strip()
+                            matched_key = "gemini_api"
+                else:
+                    print(f"Gemini API returned status code {res.status_code}: {res.text}")
+        except Exception as e:
+            print(f"Error calling Gemini API for public health: {e}")
+
+    # Fallback to local response logic if Gemini API is unavailable or failed
+    if not text_response:
+        responses = {
+            "en": {
+                "emergency": "⚠️ WARNING: This sounds like a critical emergency (chest pain/severe breathing issues). Please dial 911 immediately or go to the nearest emergency ward. Bed allocations can be requested in the Hospitals tab.",
+                "malaria": "🦟 Malaria Prevention:\n1. Use mosquito nets treated with insecticide.\n2. Apply insect repellent (DEET).\n3. Keep your surroundings clean and drain stagnant water.\n4. Consult a doctor immediately if you experience high fever, chills, or headache.",
+                "water": "💧 Clean Water & Sanitation:\n1. Drink boiled or filtered water.\n2. Keep water storage containers closed.\n3. Wash hands frequently with soap.\n4. Avoid raw food washed with untreated tap water.",
+                "flu": "🤒 Influenza & Cough Care:\n1. Rest and isolate from others to prevent spread.\n2. Stay hydrated with clean warm fluids.\n3. Take paracetamol for fever, if advised by a doctor.\n4. Wear a mask. Seek emergency care if you experience breathing difficulties.",
+                "diabetes": "🍭 Diabetes & Sugar Management:\n1. Limit intake of sugar and refined carbohydrates.\n2. Incorporate fiber-rich foods, whole grains, and lean proteins.\n3. Exercise regularly to improve insulin sensitivity.\n4. Monitor your blood glucose levels and take medications as prescribed.",
+                "hypertension": "❤️ Hypertension & Blood Pressure Care:\n1. Reduce sodium (salt) intake.\n2. Follow a heart-healthy diet rich in fruits and vegetables (DASH diet).\n3. Manage stress through relaxation techniques or mild exercise.\n4. Avoid smoking and limit alcohol consumption.",
+                "vaccine": "💉 Vaccination & Immunity:\n1. Stay up to date with age-appropriate immunizations.\n2. Vaccines protect you and your community from preventable diseases (polio, measles, flu, COVID).\n3. Consult your local healthcare center for free immunization clinics.",
+                "nutrition": "🥗 General Nutrition & Diet Advice:\n1. Eat a balanced diet with plenty of colorful vegetables, fruits, and healthy fats.\n2. Hydrate primarily with clean water instead of sugary drinks.\n3. Ensure adequate intake of vitamins (Vitamins C, D, and Zinc) to support immunity.",
+                "default": "Hello! I am your AI Public Health Assistant. I can help answer questions about hygiene, clean water, malaria prevention, or flu care. You can ask me in English, Hindi, Spanish, Marathi, or Gujarati! (For emergency triage, please use the Symptom Checker page)."
+            },
+            "hi": {
+                "emergency": "⚠️ चेतावनी: यह एक गंभीर आपातकाल लग रहा है (छाती में दर्द/सांस की समस्या)। कृपया तुरंत आपातकालीन नंबर डायल करें या नजदीकी आपातकालीन वार्ड में जाएं। बेड आवंटन 'Hospitals' टैब में किया जा सकता है।",
+                "malaria": "🦟 मलेरिया से बचाव:\n1. कीटनाशक युक्त मच्छरदानी का प्रयोग करें।\n2. मच्छर भगाने वाली क्रीम का प्रयोग करें।\n3. अपने आसपास सफाई रखें और रुके हुए पानी को निकालें।\n4. तेज बुखार, ठंड लगना या सिरदर्द होने पर तुरंत डॉक्टर से सलाह लें।",
+                "water": "💧 स्वच्छ पेयजल और स्वच्छता:\n1. पानी को उबालकर या छानकर पिएं।\n2. पानी रखने के बर्तनों को हमेशा ढककर रखें।\n3. साबुन से बार-बार हाथ धोएं।\n4. अनुपचारित नल के पानी से धोया हुआ कच्चा भोजन न खाएं।",
+                "flu": "🤒 इन्फ्लुएंजा और खांसी की देखभाल:\n1. आराम करें और दूसरों से दूरी बनाएं ताकि फैलाव को रोका जा सके।\n2. पर्याप्त मात्रा में गुनगुना पानी पिएं।\n3. डॉक्टर की सलाह पर बुखार के लिए पैरासिटामोल लें।\n4. मास्क पहनें। सांस लेने में कठिनाई होने पर तुरंत इलाज कराएं।",
+                "diabetes": "🍭 मधुमेह और शर्करा प्रबंधन:\n1. चीनी और परिष्कृत कार्बोहाइड्रेट का सेवन सीमित करें।\n2. फाइबर युक्त खाद्य पदार्थ, साबुत अनाज और प्रोटीन शामिल करें।\n3. इंसुलिन संवेदनशीलता में सुधार के लिए नियमित रूप से व्यायाम करें।\n4. अपने रक्त ग्लूकोज स्तर की निगरानी करें और निर्धारित दवाएं लें।",
+                "hypertension": "❤️ उच्च रक्तचाप और बीपी की देखभाल:\n1. सोडियम (नमक) का सेवन कम करें।\n2. फलों और सब्जियों से भरपूर हृदय-स्वस्थ आहार (DASH डाइट) का पालन करें।\n3. विश्राम तकनीकों या हल्के व्यायाम के माध्यम से तनाव का प्रबंधन करें।\n4. धूम्रपान से बचें और शराब का सेवन सीमित करें।",
+                "vaccine": "💉 टीकाकरण और प्रतिरक्षा:\n1. आयु-उपयुक्त टीकाकरण के साथ अपडेट रहें।\n2. टीके आपको और आपके समुदाय को रोके जा सकने वाले रोगों (पोलियो, खसरा, फ्लू, कोविड) से बचाते हैं।\n3. मुफ्त टीकाकरण क्लीनिक के लिए अपने स्थानीय स्वास्थ्य केंद्र से संपर्क करें।",
+                "nutrition": "🥗 पोषण और आहार संबंधी सलाह:\n1. रंग-बिरंगी सब्जियों, फलों और स्वस्थ वसा से भरपूर संतुलित आहार लें।\n2. शर्करा युक्त पेय पदार्थों के बजाय मुख्य रूप से स्वच्छ पानी पिएं।\n3. प्रतिरक्षा प्रणाली का समर्थन करने के लिए विटामिन (विटामिन सी, डी और जिंक) का पर्याप्त सेवन सुनिश्चित करें।\n4. आपातकालीन जांच के लिए कृपया 'Symptom Checker' का उपयोग करें।",
+                "default": "नमस्ते! मैं आपका जन स्वास्थ्य एआई सहायक हूँ। मैं आपको स्वच्छता, स्वच्छ पेयजल, मलेरिया से बचाव या फ्लू की देखभाल के बारे में जानकारी दे सकता हूँ। आप मुझसे हिंदी, अंग्रेजी, स्पैनिश, मराठी या गुजराती में पूछ सकते हैं! (आपातकालीन जांच के लिए कृपया 'Symptom Checker' का उपयोग करें)।"
+            },
+            "es": {
+                "emergency": "⚠️ ADVERTENCIA: Esto parece una emergencia crítica (dolor de pecho o dificultad respiratoria). Llame al 911 de inmediato o diríjase a la sala de emergencias más cercana. Las camas se pueden reservar en la sección de Hospitales.",
+                "malaria": "🦟 Prevención de la Malaria:\n1. Use mosquiteros tratados con insecticida.\n2. Aplique repelente de insectos (DEET).\n3. Mantenga limpio su entorno y elimine el agua estancada.\n4. Consulte a un médico si presenta fiebre alta, escalofríos o dolor de cabeza.",
+                "water": "💧 Agua Limpia y Saneamiento:\n1. Beba agua hervida o filtrada.\n2. Mantenga cerrados los recipientes de almacenamiento de agua.\n3. Lávese las manos con frecuencia con agua y jabón.\n4. Evite comer alimentos crudos lavados con agua del grifo no tratada.",
+                "flu": "🤒 Cuidado de la Gripe y Tos:\n1. Descanse y aíslese para evitar contagios.\n2. Manténgase hidratado con líquidos tibios y limpios.\n3. Tome paracetamol para la fiebre si lo aconseja un médico.\n4. Use mascarilla. Busque ayuda médica inmediata si tiene dificultad para respirar.",
+                "diabetes": "🍭 Manejo de la Diabetes y Azúcar:\n1. Limite el consumo de azúcar y carbohidratos refinados.\n2. Incorpore alimentos ricos en fibra, cereales integrales y proteínas magras.\n3. Ejercítese regularmente para mejorar la sensibilidad a la insulina.\n4. Controle sus niveles de glucosa en sangre y tome los medicamentos según lo prescrito.",
+                "hypertension": "❤️ Cuidado de la Hipertensión y Presión Arterial:\n1. Reduzca el consumo de sodio (sal).\n2. Siga una dieta saludable para el corazón rica en frutas y verduras (dieta DASH).\n3. Controle el estrés mediante técnicas de relajación o ejercicio moderado.\n4. Evite fumar y limite el consumo de alcohol.",
+                "vaccine": "💉 Vacunación e Inmunidad:\n1. Manténgase al día con las vacunas adecuadas para su edad.\n2. Las vacunas lo protegen a usted y a su comunidad de enfermedades prevenibles (polio, sarampión, gripe, COVID).\n3. Consulte a su centro de salud local para clínicas de vacunación gratuitas.",
+                "nutrition": "🥗 Consejos de Inmunología y Dieta:\n1. Consuma una dieta equilibrada con abundantes verduras coloridas, frutas y grasas saludables.\n2. Hidrátese principalmente con agua limpia en lugar de bebidas azucaradas.\n3. Asegure una ingesta adecuada de vitaminas (Vitaminas C, D y Zinc) para apoyar la inmunidad.",
+                "default": "¡Hola! Soy su Asistente de Salud Pública con IA. Puedo responder preguntas sobre higiene, agua potable, prevención de malaria o gripe. ¡Pregúnteme en inglés, español, hindi, marathi o gujarati! (Para urgencias, use el Evaluador de Síntomas)."
+            },
+            "mr": {
+                "emergency": "⚠️ चेतावणी: ही गंभीर आणीबाणी वाटत आहे (छातीत दुखणे/श्वासाचा त्रास). कृपया त्वरित आणीबाणी सेवांशी संपर्क साधा किंवा जवळच्या रुग्णालयात जा. बेडचे आरक्षण 'Hospitals' टॅबमध्ये केले जाऊ शकते.",
+                "malaria": "🦟 हिवताप (मलेरिया) प्रतिबंध:\n1. कीटकनाशकयुक्त मच्छरदाणी वापरा.\n2. डास प्रतिबंधक क्रीम वापरा.\n3. परिसर स्वच्छ ठेवा आणि साचलेले पाणी काढून टाका.\n4. ताप, थंडी किंवा डोकेदुखी जाणवल्यास त्वरित डॉक्टरांचा सल्ला घ्या.",
+                "water": "💧 स्वच्छ पाणी आणि स्वच्छता:\n1. पाणी उकळून किंवा गाळून प्या.\n2. पाण्याची भांडी नेहमी झाकून ठेवा.\n3. साबणाने वारंवार हात धुवा.\n4. दूषित नळाच्या पाण्याने धुवलेले कच्चे अन्न खाणे टाळा.",
+                "flu": "🤒 फ्लू आणि खोकला काळजी:\n1. विश्रांती घ्या आणि इतरांपासून दूर रहा जेणेकरून प्रसार रोखता येईल.\n2. कोमट आणि स्वच्छ द्रव पदार्थ प्या.\n3. ताप असल्यास डॉक्टरांच्या सल्ल्याने पॅरासिटामॉल घ्या.\n4. मास्क वापरा. श्वास घेण्यास त्रास झाल्यास त्वरित डॉक्टरांकडे जा.",
+                "diabetes": "🍭 मधुमेह आणि साखर नियंत्रण:\n1. साखर आणि मैद्याच्या पदार्थांचे सेवन मर्यादित करा.\n2. फायबरयुक्त अन्न, तृणधान्ये आणि प्रथिनांचा आहारात समावेश करा.\n3. इन्सुलिन संवेदनशीलता सुधारण्यासाठी नियमित व्यायाम करा.\n4. रक्तातील साखरेची पातळी तपासा आणि डॉक्टरांच्या सल्ल्याने औषधे घ्या.",
+                "hypertension": "❤️ उच्च रक्तदाब आणि बीपी काळजी:\n1. सोडियम (मीठ) कमी प्रमाणात खा.\n2. फळे आणि भाज्यांनी समृद्ध हृदय-निरोगी आहाराचे पालन करा (DASH आहार).\n3. विश्रांती किंवा सौम्य व्यायामाद्वारे ताणतणाव व्यवस्थापित करा.\n4. धूम्रपान टाळा आणि अल्कोहोल मर्यादित करा.",
+                "vaccine": "💉 लसीकरण आणि प्रतिकारशक्ती:\n1. वयानुसार आवश्यक असलेल्या सर्व लसी वेळेवर घ्या.\n2. लसी आपले आणि समाजाचे प्रतिबंधात्मक आजारांपासून (पोलिओ, गोवर, फ्लू, कोविड) रक्षण करतात.\n3. मोफत लसीकरणासाठी स्थानिक आरोग्य केंद्राशी संपर्क साधा.",
+                "nutrition": "🥗 पोषण आणि आहार सल्ला:\n1. विविध प्रकारच्या पालेभाज्या, फळे आणि निरोगी चरबीयुक्त संतुलित आहार घ्या.\n2. गोड पेयांऐवजी मुख्यत्वे स्वच्छ आणि शुद्ध पाणी प्या.\n3. प्रतिकारशक्ती वाढवण्यासाठी जीवनसत्त्वे (व्हिटॅमिन सी, डी आणि झिंक) पुरेशा प्रमाणात घ्या.",
+                "default": "नमस्कार! मी आपला जन आरोग्य एआय सहाय्यक आहे. मी आपल्याला स्वच्छता, स्वच्छ पाणी, मलेरिया प्रतिबंध आणि फ्लू काळजीबद्दल माहिती देऊ शकतो. आपण मला मराठी, इंग्रजी, हिंदी, स्पॅनिश किंवा गुजराती मध्ये विचारू शकता! (तात्काळ तपासणीसाठी कृपया 'Symptom Checker' वापरा)."
+            },
+            "gu": {
+                "emergency": "⚠️ ચેતવણી: આ ગંભીર કટોકટી લાગે છે (છાતીમાં દુખાવો/શ્વાસની તકલીફ). કૃપા કરીને તાત્કાલિક હોસ્પિટલનો સંપર્ક કરો અથવા નજીકની ઇમરજન્સી વોર્ડમાં જાઓ. બેડ રિઝર્વેશન 'Hospitals' સેક્શનમાં થઈ શકે છે.",
+                "malaria": "🦟 મેલેરિયાથી બચાવ:\n1. મચ્છરદાનીનો ઉપયોગ કરો.\n2. મચ્છર ભગાડવાની ક્રીમ લગાવો.\n3. આસપાસ સફાઈ રાખો અને ભરાયેલા પાણીનો નિકાલ કરો.\n4. તીવ્ર તાવ, ઠંડી કે માથાનો દુખાવો થાય તો તાત્કાલિક ડોક્ટરની સલાહ લો.",
+                "water": "💧 સ્વચ્છ પાણી અને સ્વચ્છતા:\n1. પાણીને ઉકાળીને અથવા ગાળીને પીવો.\n2. પાણી રાખવાના વાસણો ઢાંકીને રાખો.\n3. સાબુથી વારંવાર હાથ ધોવો.\n4. બિન-ઉપચારિત નળના પાણીથી ધોયેલું કાચું ભોજન ન ખાવ.",
+                "diabetes": "🍭 ડાયાબિટીસ અને શર્કરા સંભાળ:\n1. ખાંડ અને મેંદાની વસ્તુઓનું સેવન મર્યાદિત કરો.\n2. ફાઇબરયુક્ત ખોરાક, આખા અનાજ અને પ્રોટીનનો સમાવેશ કરો.\n3. ઇન્સ્યુલિન સેન્સિટિવિટી સુધારવા નિયમિત કસરત કરો.\n4. બ્લડ સુગર નિયમિત ચેક કરો અને ડોક્ટરની સૂચના મુજબ દવાઓ લો.",
+                "hypertension": "❤️ હાઈ બ્લડ પ્રેશર (બીપી) સંભાળ:\n1. નમક (મીઠું) ઓછું ખાવ.\n2. ફળો અને શાકભાજીથી ભરપૂર આહાર (DASH ડાયટ) લો.\n3. હળવી કસરત કે ધ્યાન દ્વારા તણાવ મુક્ત રહો.\n4. ધૂમ્રપાન ટાળો અને આલ્કોહોલનું સેવન મર્યાદિત કરો.",
+                "vaccine": "💉 રસીકરણ અને રોગપ્રતિકારક શક્તિ:\n1. સમયસર જરૂરી બધી રસીઓ મુકાવો.\n2. રસીઓ આપને અને સમાજને ચેપી રોગો (પોલિયો, ઓરી, ફ્લૂ, કોવિડ) થી બચાવે છે.\n3. મફત રસીકરણ માટે નજીકના આરોગ્ય કેન્દ્રનો સંપર્ક કરો.",
+                "nutrition": "🥗 પોષણ અને આહાર સંબંધી સલાહ:\n1. લીલા શાકભાજી, ફળો અને સારા ફેટ્સ યુક્ત સંતુલિત આહાર લો.\n2. સોફ્ટ ડ્રિંક્સને બદલે પૂરતું અને સ્વચ્છ પાણી પીવો.\n3. રોગપ્રતિકારક શક્તિ મજબૂત કરવા વિટામિન્સ (વિટામિન સી, ડી અને ઝીંક) પૂરતા પ્રમાણમાં મેળવો.",
+                "default": "નમસ્તે! હું આપનો જન આરોગ્ય એઆઈ સહાયક છું. હું આપને સ્વચ્છતા, પીવાના પાણી, મેલેરિયા બચાવ કે ફ્લૂની સારવાર વિશે માહિતી આપી શકું છું. આપ મને ગુજરાતી, હિન્દી, અંગ્રેજી, સ્પૅનિશ કે મરાઠીમાં પૂછી શકો છો! (ઇમરજન્સી તપાસ માટે 'Symptom Checker' નો ઉપયોગ કરો)."
             }
-            text_response = dynamic_replies.get(lang, dynamic_replies["en"])
+        }
+        
+        matched_key = None
+        
+        emergency_keys = ["chest pain", "heart attack", "choking", "breathing issue", "stroke", "paralysis", "emergency", "911", "ambulance", "દુખાવો", "दर्द", "त्रास", "शॉक"]
+        malaria_keys = ["malaria", "mosquito", "net", "dengue", "chikungunya", "मलेरिया", "मच्छर", "डांस", "મેલેરિયા", "ડાહસ", "મેલેરિયા", "દાંત", "मलेरिया"]
+        water_keys = ["water", "drinking", "boiled", "clean", "hygiene", "sanitation", "toilet", "wash", "साबुन", "स्वच्छ", "पाणी", "પાણી", "ચોખ્ખું"]
+        flu_keys = ["flu", "fever", "cough", "cold", "sore throat", "infections", "खांसी", "बुखार", "खोंसी", "તાવ", "खोकला", "ताप"]
+        diabetes_keys = ["diabet", "sugar", "insulin", "मधुमेह", "डायबिटीज", "ખાંડ", "સાકર", "ડાયાબિટીસ"]
+        hypertension_keys = ["bp", "blood pressure", "hypertension", "रक्तचाप", "बीपी", "दबाण", "रक्तदाब"]
+        vaccine_keys = ["vaccin", "immuni", "टीका", "रसीकरण", "રસી", "लस"]
+        nutrition_keys = ["diet", "eat", "food", "nutrition", "vitamins", "भोजन", "ખોરાક", "આહાર", "જેવણ", "આહાર"]
+        
+        if any(k in msg for k in emergency_keys):
+            matched_key = "emergency"
+        elif any(k in msg for k in malaria_keys):
+            matched_key = "malaria"
+        elif any(k in msg for k in water_keys):
+            matched_key = "water"
+        elif any(k in msg for k in flu_keys):
+            matched_key = "flu"
+        elif any(k in msg for k in diabetes_keys):
+            matched_key = "diabetes"
+        elif any(k in msg for k in hypertension_keys):
+            matched_key = "hypertension"
+        elif any(k in msg for k in vaccine_keys):
+            matched_key = "vaccine"
+        elif any(k in msg for k in nutrition_keys):
+            matched_key = "nutrition"
             
+        lang_responses = responses.get(lang, responses["en"])
+        
+        if matched_key:
+            text_response = lang_responses.get(matched_key, lang_responses["default"])
+        else:
+            greetings = ["hello", "hi", "hey", "hola", "namaste", "नमस्ते", "नमस्कार", "नमसते"]
+            if any(g in msg for g in greetings) or len(msg) < 4:
+                matched_key = "default"
+                text_response = lang_responses["default"]
+            else:
+                topic = extract_topic(request.message, lang)
+                matched_key = "dynamic"
+                
+                dynamic_replies = {
+                    "en": f"Regarding your health question about '{topic}', HealthAI public health guidelines recommend:\n1. Maintain proper personal hygiene and sanitation to prevent transmission.\n2. Monitor any symptoms closely and consult a clinical specialist if they persist.\n3. Check nearest resource availability (beds, ICU, specialists) in the 'Hospitals' tab for specialized care.",
+                    "hi": f"'{topic}' के बारे में आपके स्वास्थ्य संबंधी प्रश्न के संबंध में, जन स्वास्थ्य दिशानिर्देश सलाह देते हैं:\n1. संक्रमण को रोकने के लिए उचित व्यक्तिगत स्वच्छता और सफाई बनाए रखें।\n2. किसी भी लक्षण पर बारीकी से नज़र रखें और यदि वे बने रहते हैं तो चिकित्सक से परामर्श लें।\n3. विशिष्ट देखभाल के लिए 'Hospitals' टैब में निकटतम सुविधाओं (बिस्तर, आईसीयू, विशेषज्ञ) की उपलब्धता की जांच करें।",
+                    "es": f"Con respecto a su pregunta de salud sobre '{topic}', las pautas de salud pública de HealthAI recomiendan:\n1. Mantener una higiene personal y un saneamiento adecuados para prevenir la transmisión.\n2. Controlar de cerca cualquier síntoma y consultar a un médico especialista si persisten.\n3. Verificar la disponibilidad de recursos cercanos (camas, UCI, especialistas) en la pestaña 'Hospitals' para atención especializada.",
+                    "mr": f"'{topic}' बद्दल आपल्या आरोग्यविषयक प्रश्नाबाबत, जन आरोग्य मार्गदर्शक तत्त्वे खालीलप्रमाणे सल्ला देतात:\n1. संक्रमण रोखण्यासाठी वैयक्तिक स्वच्छता आणि योग्य स्वच्छता राखा.\n2. लक्षणांवर बारीक लक्ष ठेवा आणि त्रास कायम राहिल्यास डॉक्टरांचा सल्ला घ्या.\n3. विशिष्ट उपचारांसाठी 'Hospitals' टॅबमध्ये जवळच्या रुग्णालयांची उपलब्धता (बेड, आयसीयू, डॉक्टर) तपासा.",
+                    "gu": f"'{topic}' અંગે તમારા આરોગ્ય પ્રશ્ન વિશે, જન આરોગ્ય માર્ગદર્શિકા નીચે મુજબ સલાહ આપે છે:\n1. ચેપ અટકાવવા માટે યોગ્ય વ્યક્તિગત સ્વચ્છતા અને સફાઈ જાળવો.\n2. કોઈપણ લક્ષણો પર નજીકથી નજર રાખો અને જો તકલીફ ચાલુ રહે તો ડોક્ટરની સલાહ લો.\n3. વિશિષ્ટ સારવાર માટે નજીકની હોસ્પિટલની માહિતી (બેડ, આઈસીયુ, ડોક્ટર) 'Hospitals' સેક્શનમાં મેળવો."
+                }
+                text_response = dynamic_replies.get(lang, dynamic_replies["en"])
+
     suggestions = {
         "en": ["How to prevent malaria?", "Clean water tips", "Flu treatment", "Where is the nearest bed?"],
         "hi": ["मलेरिया से बचाव कैसे करें?", "स्वच्छ पानी के टिप्स", "फ्लू का इलाज", "नजदीकी बेड कहां है?"],

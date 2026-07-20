@@ -10,6 +10,7 @@ function PatientChatbot() {
   const [loading, setLoading] = useState(false)
   const [suggestions, setSuggestions] = useState([])
   const [speechEnabled, setSpeechEnabled] = useState(true)
+  const [currentlySpeakingId, setCurrentlySpeakingId] = useState(null)
   const messagesEndRef = useRef(null)
 
   const languages = [
@@ -78,6 +79,7 @@ function PatientChatbot() {
     // Clear speechSynthesis
     if ('speechSynthesis' in window) {
       window.speechSynthesis.cancel()
+      setCurrentlySpeakingId(null)
     }
 
     const welcome = ui[language]?.welcomeMsg || ui['en'].welcomeMsg
@@ -92,9 +94,15 @@ function PatientChatbot() {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages])
 
-  const speakText = (text, langCode) => {
+  const speakText = (msgId, text, langCode) => {
     if (!speechEnabled) return
     if ('speechSynthesis' in window) {
+      if (currentlySpeakingId === msgId) {
+        window.speechSynthesis.cancel()
+        setCurrentlySpeakingId(null)
+        return
+      }
+
       window.speechSynthesis.cancel()
       const utterance = new SpeechSynthesisUtterance(text)
       
@@ -106,6 +114,11 @@ function PatientChatbot() {
         gu: 'gu-IN'
       }
       utterance.lang = langMapping[langCode] || 'en-US'
+      
+      utterance.onend = () => setCurrentlySpeakingId(null)
+      utterance.onerror = () => setCurrentlySpeakingId(null)
+      
+      setCurrentlySpeakingId(msgId)
       window.speechSynthesis.speak(utterance)
     }
   }
@@ -137,9 +150,6 @@ function PatientChatbot() {
       if (response.data.suggestions) {
         setSuggestions(response.data.suggestions)
       }
-
-      // Read Aloud automatically if enabled
-      speakText(botReply, language)
 
     } catch (error) {
       console.error('Chat error:', error)
@@ -176,8 +186,9 @@ function PatientChatbot() {
           className={`speech-btn ${speechEnabled ? 'active' : ''}`}
           onClick={() => {
             setSpeechEnabled(!speechEnabled)
-            if (speechEnabled && 'speechSynthesis' in window) {
+            if ('speechSynthesis' in window) {
               window.speechSynthesis.cancel()
+              setCurrentlySpeakingId(null)
             }
           }}
           title={speechEnabled ? activeUI.ttsOn : activeUI.ttsOff}
@@ -215,11 +226,11 @@ function PatientChatbot() {
                 <p style={{ whiteSpace: 'pre-line', margin: 0 }}>{msg.text}</p>
                 {msg.sender === 'ai' && (
                   <button 
-                    className="speak-btn-bubble" 
-                    onClick={() => speakText(msg.text, language)}
-                    title="Speak"
+                    className={`speak-btn-bubble ${currentlySpeakingId === msg.id ? 'speaking' : ''}`} 
+                    onClick={() => speakText(msg.id, msg.text, language)}
+                    title={currentlySpeakingId === msg.id ? "Stop" : "Speak"}
                   >
-                    <Volume2 size={12} />
+                    {currentlySpeakingId === msg.id ? <VolumeX size={12} /> : <Volume2 size={12} />}
                   </button>
                 )}
               </div>

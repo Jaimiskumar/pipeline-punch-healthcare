@@ -27,7 +27,8 @@ import {
   Landmark,
   CarFront,
   Cpu,
-  Sparkles
+  Sparkles,
+  Compass
 } from 'lucide-react'
 
 // Existing Admin/Clinician components
@@ -57,6 +58,7 @@ import PatientAppointments from './pages/PatientAppointments'
 import PatientMedicalRecords from './pages/PatientMedicalRecords'
 import PatientNotifications from './pages/PatientNotifications'
 import PatientChatbot from './pages/PatientChatbot'
+import PatientMap from './pages/PatientMap'
 import CopilotWidget from './components/CopilotWidget'
 
 import './App.css'
@@ -258,6 +260,11 @@ function PatientPortalLayout({ sidebarOpen, setSidebarOpen, handleLogout }) {
             <Building2 size={20} />
             {sidebarOpen && <span>Hospitals</span>}
           </NavLink>
+
+          <NavLink to="/patient/map" className={({ isActive }) => isActive ? 'nav-item active' : 'nav-item'}>
+            <Compass size={20} />
+            {sidebarOpen && <span>Find My Hospital</span>}
+          </NavLink>
           
           <NavLink to="/patient/queue" className={({ isActive }) => isActive ? 'nav-item active' : 'nav-item'}>
             <Clock size={20} />
@@ -299,6 +306,7 @@ function PatientPortalLayout({ sidebarOpen, setSidebarOpen, handleLogout }) {
           <Route path="/symptoms" element={<PatientSymptomChecker />} />
           <Route path="/chat" element={<PatientChatbot />} />
           <Route path="/hospitals" element={<PatientHospitals />} />
+          <Route path="/map" element={<PatientMap />} />
           <Route path="/queue" element={<PatientQueueStatus />} />
           <Route path="/appointments" element={<PatientAppointments />} />
           <Route path="/records" element={<PatientMedicalRecords />} />

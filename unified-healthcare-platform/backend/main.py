@@ -1176,7 +1176,8 @@ async def public_health_chat(request: PublicHealthChatRequest):
                             text_response = text.strip()
                             matched_key = "gemini_api"
                 else:
-                    print(f"Gemini API returned status code {res.status_code}: {res.text}")
+                    print("STATUS:", res.status_code)
+                    print("BODY:", res.text)
         except Exception as e:
             print(f"Error calling Gemini API for public health: {e}")
 

@@ -1135,6 +1135,12 @@ async def public_health_chat(request: PublicHealthChatRequest):
     lang = request.language.lower().strip()
     
     api_key = os.getenv("GEMINI_API_KEY")
+
+    print("==============")
+    print("API KEY FOUND:", bool(api_key))
+    print("API KEY:", api_key[:15] if api_key else None)
+    print("==============")
+    
     text_response = None
     matched_key = None
     
@@ -1165,8 +1171,11 @@ async def public_health_chat(request: PublicHealthChatRequest):
         }
         
         try:
+            print("Calling Gemini API...")
             async with httpx.AsyncClient() as client:
                 res = await client.post(url, json=payload, headers=headers, timeout=12.0)
+                print("STATUS:", res.status_code)
+                print("BODY:", res.text)
                 if res.status_code == 200:
                     data = res.json()
                     candidates = data.get("candidates", [])
@@ -1175,9 +1184,6 @@ async def public_health_chat(request: PublicHealthChatRequest):
                         if text:
                             text_response = text.strip()
                             matched_key = "gemini_api"
-                else:
-                    print("STATUS:", res.status_code)
-                    print("BODY:", res.text)
         except Exception as e:
             print(f"Error calling Gemini API for public health: {e}")
 

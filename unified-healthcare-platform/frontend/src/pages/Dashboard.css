@@ -196,6 +196,54 @@
 .legend-item .dot.green { background: #27AE60; }
 .legend-item .dot.orange { background: #E67E22; }
 
+/* ===== PREMIUM INSIGHTS ===== */
+.premium-insight-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.insight-card {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  background: white;
+  border-radius: 14px;
+  border: 1px solid #E1E8ED;
+  padding: 16px;
+  box-shadow: 0 4px 10px rgba(10, 37, 64, 0.04);
+}
+
+.insight-card h4 {
+  margin: 0 0 6px 0;
+  font-size: 14px;
+  color: #0A2540;
+}
+
+.insight-card p {
+  margin: 0;
+  font-size: 12px;
+  color: #7F8C8D;
+  line-height: 1.5;
+}
+
+.insight-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: white;
+}
+
+.insight-card.accent-blue .insight-icon { background: linear-gradient(135deg, #3498DB, #2E86AB); }
+.insight-card.accent-purple .insight-icon { background: linear-gradient(135deg, #9B59B6, #884EA0); }
+.insight-card.accent-green .insight-icon { background: linear-gradient(135deg, #27AE60, #16A085); }
+.insight-card.accent-orange .insight-icon { background: linear-gradient(135deg, #E67E22, #D35400); }
+
 /* ===== BOTTOM ROW ===== */
 .bottom-row {
   display: grid;
@@ -425,6 +473,10 @@
   .bottom-row {
     grid-template-columns: 1fr;
   }
+
+  .premium-insight-strip {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 @media (max-width: 768px) {
@@ -444,5 +496,9 @@
   .header-actions {
     width: 100%;
     flex-direction: column;
+  }
+
+  .premium-insight-strip {
+    grid-template-columns: 1fr;
   }
 }

@@ -7,7 +7,11 @@ import {
   Brain,
   Scan,
   Calendar,
-  Clock
+  Clock,
+  ShieldCheck,
+  Sparkles,
+  Radio,
+  HeartPulse
 } from 'lucide-react'
 import { LineChart, Line, BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts'
 import './Dashboard.css'
@@ -141,6 +145,37 @@ Overall AI Accuracy: ${stats.aiAccuracy}%
             <p className="stat-label">Pending Reports</p>
             <h3 className="stat-value">{stats.pendingReports}</h3>
             <span className="stat-change negative">-5% from yesterday</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="premium-insight-strip">
+        <div className="insight-card accent-blue">
+          <div className="insight-icon"><ShieldCheck size={18} /></div>
+          <div>
+            <h4>AI explainability</h4>
+            <p>Decision summaries now show the main factors behind every recommendation.</p>
+          </div>
+        </div>
+        <div className="insight-card accent-purple">
+          <div className="insight-icon"><Sparkles size={18} /></div>
+          <div>
+            <h4>Predictive surge</h4>
+            <p>Emergency inflow shows a 14% increase in the next 6 hours.</p>
+          </div>
+        </div>
+        <div className="insight-card accent-green">
+          <div className="insight-icon"><HeartPulse size={18} /></div>
+          <div>
+            <h4>Digital twin</h4>
+            <p>Patient trajectory monitoring has been elevated with live safety overlays.</p>
+          </div>
+        </div>
+        <div className="insight-card accent-orange">
+          <div className="insight-icon"><Radio size={18} /></div>
+          <div>
+            <h4>Live notification</h4>
+            <p>Command-center alerts are now surfaced as contextual real-time notifications.</p>
           </div>
         </div>
       </div>

@@ -76,6 +76,50 @@
   margin: 0;
 }
 
+/* Patient highlight cards */
+.patient-highlight-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.highlight-card {
+  background: white;
+  border-radius: 16px;
+  border: 1px solid #E1E8ED;
+  padding: 18px;
+  box-shadow: 0 6px 16px rgba(10, 37, 64, 0.04);
+}
+
+.highlight-card.primary { border-left: 4px solid #2E86AB; }
+.highlight-card.secondary { border-left: 4px solid #9B59B6; }
+.highlight-card.tertiary { border-left: 4px solid #27AE60; }
+
+.highlight-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #0A2540;
+  margin-bottom: 8px;
+}
+
+.highlight-value {
+  font-size: 18px;
+  font-weight: 800;
+  color: #0A2540;
+  margin-bottom: 6px;
+}
+
+.highlight-card p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #7F8C8D;
+}
+
 /* Vitals Grid */
 .vitals-dashboard-row h3 {
   font-size: 16px;

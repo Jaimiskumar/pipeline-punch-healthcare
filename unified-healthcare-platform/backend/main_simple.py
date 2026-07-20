@@ -321,4 +321,4 @@ if __name__ == "__main__":
     print("🚀 Starting HealthAI Pro Backend Server...")
     print("📍 Server will be available at: http://localhost:8000")
     print("📚 API Documentation: http://localhost:8000/docs")
-    uvicorn.run(app, host="0.0.0.0", port=8000, reload=True)
+    uvicorn.run("main_simple:app", host="0.0.0.0", port=8000, reload=False)

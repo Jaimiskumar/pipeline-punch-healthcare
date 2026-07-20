@@ -145,6 +145,48 @@
 .text-red { color: #E74C3C; }
 .text-green { color: #2ECC71; }
 
+/* Premium insight ribbon */
+.triage-insight-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.triage-insight-card {
+  background: white;
+  border-radius: 14px;
+  border: 1px solid #E1E8ED;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 4px 10px rgba(10, 37, 64, 0.04);
+}
+
+.triage-insight-card strong {
+  display: block;
+  color: #0A2540;
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+.triage-insight-card span {
+  font-size: 12px;
+  color: #7F8C8D;
+}
+
+.triage-insight-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  background: linear-gradient(135deg, #2E86AB, #3498DB);
+}
+
 /* Grid Layout */
 .triage-grid {
   display: grid;

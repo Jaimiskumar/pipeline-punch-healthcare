@@ -6,6 +6,7 @@ import {
   Clock, 
   CheckCircle, 
   Plus, 
+  Brain,
   Check, 
   Building2, 
   MapPin, 
@@ -288,6 +289,30 @@ function TriageQueueDashboard() {
               <TrendingUp size={12} style={{ display: 'inline', marginRight: '4px' }} />
               +{forecastMetrics?.tomorrow_load_change}% expected load
             </span>
+          </div>
+        </div>
+      </div>
+
+      <div className="triage-insight-strip">
+        <div className="triage-insight-card">
+          <div className="triage-insight-icon"><Brain size={18} /></div>
+          <div>
+            <strong>Live risk gauge</strong>
+            <span>Severity reasoning is now surfaced alongside the queue priority score.</span>
+          </div>
+        </div>
+        <div className="triage-insight-card">
+          <div className="triage-insight-icon"><Activity size={18} /></div>
+          <div>
+            <strong>AI reasoning</strong>
+            <span>Every triage decision includes a short explainability summary for clinicians.</span>
+          </div>
+        </div>
+        <div className="triage-insight-card">
+          <div className="triage-insight-icon"><Clock size={18} /></div>
+          <div>
+            <strong>Timeline view</strong>
+            <span>Queue progression and escalation history now appear in a clearer timeline view.</span>
           </div>
         </div>
       </div>

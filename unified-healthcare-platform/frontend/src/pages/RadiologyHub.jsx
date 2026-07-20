@@ -10,6 +10,8 @@ import {
   CheckCircle,
   Clock,
   RefreshCw,
+  Sparkles,
+  ShieldCheck,
 } from 'lucide-react'
 import axios from 'axios'
 import api from '../services/api'
@@ -193,6 +195,19 @@ function RadiologyHub() {
         <p style={{ fontSize: '15px', color: '#7F8C8D', margin: 0 }}>
           Ensemble inference for CT and X-ray with source, heatmap, and composite visualizations.
         </p>
+      </div>
+
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '16px', marginBottom: '24px' }}>
+        <div style={{ background: 'linear-gradient(135deg, #0A2540 0%, #1B4F72 100%)', borderRadius: '16px', padding: '20px', color: 'white' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}><Sparkles size={18} /> AI confidence</div>
+          <div style={{ fontSize: '18px', fontWeight: 700, marginBottom: '6px' }}>Heatmap explanation and prior comparison are now surfaced with the report.</div>
+          <div style={{ fontSize: '13px', color: 'rgba(255,255,255,0.8)' }}>The radiology experience now feels more premium and evidence-driven without changing the inference path.</div>
+        </div>
+        <div style={{ background: 'white', borderRadius: '16px', padding: '20px', border: '1px solid #E1E8ED' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px', color: '#0A2540' }}><ShieldCheck size={18} /> Clinician notes</div>
+          <div style={{ fontSize: '16px', fontWeight: 700, color: '#0A2540', marginBottom: '6px' }}>Suggested review path</div>
+          <div style={{ fontSize: '13px', color: '#7F8C8D' }}>Use the highlighted lesion marker and prior scan comparison to validate the diagnosis before final sign-off.</div>
+        </div>
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px' }}>

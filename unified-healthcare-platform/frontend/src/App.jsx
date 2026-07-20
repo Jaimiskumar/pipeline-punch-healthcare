@@ -22,7 +22,12 @@ import {
   ArrowLeftRight,
   MessageSquare,
   Trophy,
-  ShieldAlert
+  ShieldAlert,
+  Siren,
+  Landmark,
+  CarFront,
+  Cpu,
+  Sparkles
 } from 'lucide-react'
 
 // Existing Admin/Clinician components
@@ -36,6 +41,11 @@ import Analytics from './pages/Analytics'
 import AISymptomAssessment from './components/AISymptomAssessment'
 import TriageQueueDashboard from './pages/TriageQueueDashboard'
 import Compliance from './pages/Compliance'
+import EmergencyCommandCenter from './pages/EmergencyCommandCenter'
+import GovernmentDashboard from './pages/GovernmentDashboard'
+import AmbulanceDashboard from './pages/AmbulanceDashboard'
+import DigitalTwin from './pages/DigitalTwin'
+import AIExplainability from './pages/AIExplainability'
 
 // New Patient Portal components
 import PortalLanding from './pages/PortalLanding'
@@ -350,6 +360,31 @@ function HospitalPortalLayout({ sidebarOpen, setSidebarOpen, handleLogout }) {
             <BarChart3 size={20} />
             {sidebarOpen && <span>Analytics</span>}
           </NavLink>
+
+          <NavLink to="/admin/command" className={({ isActive }) => isActive ? 'nav-item active' : 'nav-item'}>
+            <Siren size={20} />
+            {sidebarOpen && <span>Command Center</span>}
+          </NavLink>
+
+          <NavLink to="/admin/government" className={({ isActive }) => isActive ? 'nav-item active' : 'nav-item'}>
+            <Landmark size={20} />
+            {sidebarOpen && <span>Government</span>}
+          </NavLink>
+
+          <NavLink to="/admin/ambulance" className={({ isActive }) => isActive ? 'nav-item active' : 'nav-item'}>
+            <CarFront size={20} />
+            {sidebarOpen && <span>Ambulance</span>}
+          </NavLink>
+
+          <NavLink to="/admin/digital-twin" className={({ isActive }) => isActive ? 'nav-item active' : 'nav-item'}>
+            <Cpu size={20} />
+            {sidebarOpen && <span>Digital Twin</span>}
+          </NavLink>
+
+          <NavLink to="/admin/ai-explainability" className={({ isActive }) => isActive ? 'nav-item active' : 'nav-item'}>
+            <Sparkles size={20} />
+            {sidebarOpen && <span>Explainability</span>}
+          </NavLink>
           
           <NavLink to="/admin/landscape" className={({ isActive }) => isActive ? 'nav-item active' : 'nav-item'}>
             <Trophy size={20} />
@@ -384,6 +419,11 @@ function HospitalPortalLayout({ sidebarOpen, setSidebarOpen, handleLogout }) {
           <Route path="/coordination" element={<CareCoordination />} />
           <Route path="/radiology" element={<RadiologyHub />} />
           <Route path="/analytics" element={<Analytics />} />
+          <Route path="/command" element={<EmergencyCommandCenter />} />
+          <Route path="/government" element={<GovernmentDashboard />} />
+          <Route path="/ambulance" element={<AmbulanceDashboard />} />
+          <Route path="/digital-twin" element={<DigitalTwin />} />
+          <Route path="/ai-explainability" element={<AIExplainability />} />
           <Route path="/landscape" element={<CompetitiveLandscape />} />
           <Route path="/compliance" element={<Compliance />} />
         </Routes>

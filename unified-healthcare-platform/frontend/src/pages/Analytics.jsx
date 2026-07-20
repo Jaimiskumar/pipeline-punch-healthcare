@@ -1,5 +1,5 @@
 import { BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend, AreaChart, Area } from 'recharts'
-import { TrendingUp, TrendingDown, Users, Activity, Scan, Brain, Calendar, Download } from 'lucide-react'
+import { TrendingUp, TrendingDown, Users, Activity, Scan, Brain, Calendar, Download, Sparkles, ShieldCheck } from 'lucide-react'
 
 function Analytics() {
   const monthlyPatients = [
@@ -136,6 +136,19 @@ function Analytics() {
             </div>
           )
         })}
+      </div>
+
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '16px', marginBottom: '24px' }}>
+        <div style={{ background: 'linear-gradient(135deg, #0A2540 0%, #1B4F72 100%)', borderRadius: '16px', padding: '20px', color: 'white' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}><Sparkles size={18} /> Premium insight</div>
+          <div style={{ fontSize: '22px', fontWeight: 700, marginBottom: '6px' }}>Predictive analytics now highlights surge risks before bottlenecks form.</div>
+          <div style={{ fontSize: '13px', color: 'rgba(255,255,255,0.8)' }}>The briefing layer combines throughput, staffing, and incident heat to guide next-best action.</div>
+        </div>
+        <div style={{ background: 'white', borderRadius: '16px', padding: '20px', border: '1px solid #E1E8ED' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px', color: '#0A2540' }}><ShieldCheck size={18} /> Explainability</div>
+          <div style={{ fontSize: '18px', fontWeight: 700, color: '#0A2540', marginBottom: '6px' }}>Why the AI flagged this trend</div>
+          <div style={{ fontSize: '13px', color: '#7F8C8D' }}>Elevated respiratory volume and delayed turnaround time were the strongest contributing signals.</div>
+        </div>
       </div>
 
       {/* Charts Row 1 */}

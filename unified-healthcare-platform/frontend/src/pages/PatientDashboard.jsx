@@ -10,7 +10,11 @@ import {
   AlertCircle, 
   CheckCircle,
   Thermometer,
-  User
+  User,
+  ShieldCheck,
+  Sparkles,
+  PhoneCall,
+  Brain
 } from 'lucide-react'
 import api from '../services/api'
 import './PatientPortal.css'
@@ -121,6 +125,24 @@ function PatientDashboard() {
         <div>
           <h2>Hello, {patientData?.name || 'Sarah Miller'}</h2>
           <p>Your Health AI Dashboard • Profile Status: Stable</p>
+        </div>
+      </div>
+
+      <div className="patient-highlight-grid">
+        <div className="highlight-card primary">
+          <div className="highlight-title"><ShieldCheck size={16} /> Emergency readiness</div>
+          <div className="highlight-value">Immediate access</div>
+          <p>One-touch emergency escalation is available from your dashboard.</p>
+        </div>
+        <div className="highlight-card secondary">
+          <div className="highlight-title"><Sparkles size={16} /> AI assistant</div>
+          <div className="highlight-value">Context-aware</div>
+          <p>Your health companion now explains next-best actions in plain language.</p>
+        </div>
+        <div className="highlight-card tertiary">
+          <div className="highlight-title"><PhoneCall size={16} /> Family sharing</div>
+          <div className="highlight-value">Connected</div>
+          <p>Critical updates can be shared with trusted family contacts instantly.</p>
         </div>
       </div>
 
